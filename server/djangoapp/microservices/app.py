@@ -1,35 +1,37 @@
-from flask import Flask
+from pathlib import Path
+
+import nltk
+from flask import Flask, jsonify, request
 from nltk.sentiment import SentimentIntensityAnalyzer
-import json
-app = Flask("Sentiment Analyzer")
 
-sia = SentimentIntensityAnalyzer()
+app = Flask(__name__)
+nltk.data.path.insert(0, str(Path(__file__).parent))
+analyzer = SentimentIntensityAnalyzer()
 
 
-@app.get('/')
+def sentiment(text):
+    score = analyzer.polarity_scores(text)["compound"]
+    if score >= 0.05:
+        return "positive"
+    if score <= -0.05:
+        return "negative"
+    return "neutral"
+
+
+@app.get("/")
 def home():
-    return "Welcome to the Sentiment Analyzer. \
-    Use /analyze/text to get the sentiment"
+    return jsonify(service="Sentiment Analyzer")
 
 
-@app.get('/analyze/<input_txt>')
-def analyze_sentiment(input_txt):
-
-    scores = sia.polarity_scores(input_txt)
-    print(scores)
-    pos = float(scores['pos'])
-    neg = float(scores['neg'])
-    neu = float(scores['neu'])
-    res = "positive"
-    print("pos neg nue ", pos, neg, neu)
-    if (neg > pos and neg > neu):
-        res = "negative"
-    elif (neu > neg and neu > pos):
-        res = "neutral"
-    res = json.dumps({"sentiment": res})
-    print(res)
-    return res
+@app.get("/analyze/<path:text>")
+def analyze_text(text):
+    return jsonify(sentiment=sentiment(text))
 
 
-if __name__ == "__main__":
-    app.run(debug=True)
+@app.post("/analyze")
+def analyze_review():
+    data = request.get_json(silent=True)
+    text = data.get("text") if isinstance(data, dict) else None
+    if not isinstance(text, str) or not text.strip() or len(text) > 2000:
+        return jsonify(error="Provide review text between 1 and 2000 characters."), 400
+    return jsonify(sentiment=sentiment(text))

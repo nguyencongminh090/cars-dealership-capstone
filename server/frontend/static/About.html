@@ -1,68 +1,68 @@
-<html>
-<head>
-  <!-- Link the style sheet here -->
-</head>
-<div>
-  <nav class="navbar navbar-expand-lg navbar-light" style="background-color:darkturquoise; height: 1in;">
-    <div class="container-fluid">
-      <h2 style="padding-right: 5%;">Dealerships</h2>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarText">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-          <li class="nav-item">
-            <a class="nav-link" style="font-size: larger;" aria-current="page" href="/">Home</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link active" style="font-size: larger;" href="/about">About Us</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" style="font-size: larger;" href="/contact">Contact Us</a>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </nav>
-  
-    <div class="card" style="width: 80%;margin: auto; margin-top:5%;">
-      <div class="banner" name="about-header">
-      <!-- Insert header information here -->
-      </div>
-      <div style="display: flex;flex-direction: row; margin:auto">
-      <div class="card" style="width: 30%;">
-        <img class="card-img-top" src="/static/person.png" alt="Card image">
-        <div class="card-body">
-          <p class="title">Person1</p>
-          <p>Person1 Title</p>
-          <p class="card-text">Some text that explains the person1 in about 2 short sentences</p>
-          <p>person1@example.com</p>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101f21">
+    <title>About Us | Best Cars Dealership</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/session.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="shell nav" aria-label="Main navigation">
+        <a class="brand" href="/">Best Cars <span>Dealership</span></a>
+        <div class="nav-links">
+          <a href="/">Home</a>
+          <a href="/dealers">Dealerships</a>
+          <a href="/about" class="active" aria-current="page">About Us</a>
+          <a href="/contact">Contact Us</a>
         </div>
-      </div>
-
-      <div class="card" style="width: 30%;">
-        <img class="card-img-top" src="/static/person.png" alt="Card image">
-        <div class="card-body">
-          <p class="title">Person2</p>
-          <p>Person2 Title</p>
-          <p class="card-text">Some text that explains the person2 in about 2 short sentences</p>
-          <p>person2@example.com</p>
+        <div class="nav-account">
+          <a class="guest-link" href="/login">Log in</a>
+          <a class="guest-link button secondary" href="/register">Register</a>
+          <span class="username"></span>
+          <button class="button secondary" id="logout" type="button" hidden>Log out</button>
         </div>
+      </nav>
+      <p class="shell error" id="account-error" role="alert"></p>
+    </header>
+    <main class="shell page">
+      <div class="intro">
+        <h1>About Us</h1>
+        <p>Best Cars Dealership connects drivers with local branches across the United States.
+          Browse our locations and read reviews from customers before planning your visit.</p>
       </div>
-
-      <div class="card" style="width: 30%;">
-        <img class="card-img-top" src="/static/person.png" alt="Card image">
-        <div class="card-body">
-          <p class="title">Person3</p>
-          <p>Person3 Title</p>
-          <p class="card-text">Some text that explains the person3 in about 2 short sentences</p>
-          <p>person3@example.com</p>
-        </div>
+      <h2>Meet the team</h2>
+      <div class="team-grid">
+        <article class="panel team-card">
+          <img src="/static/team/maya.jpg" alt="Illustrative portrait of Maya Chen" width="128" height="128">
+          <div class="card-copy">
+            <h2>Maya Chen</h2>
+            <strong>Director of Dealership Operations</strong>
+            <p>Maya works with branch managers to keep dealership information accurate and make visits easier to plan.</p>
+            <a href="mailto:maya.chen@bestcars.example">maya.chen@bestcars.example</a>
+          </div>
+        </article>
+        <article class="panel team-card">
+          <img src="/static/team/daniel.jpg" alt="Illustrative portrait of Daniel Brooks" width="128" height="128">
+          <div class="card-copy">
+            <h2>Daniel Brooks</h2>
+            <strong>Vehicle Inventory Manager</strong>
+            <p>Daniel oversees the vehicle catalog and helps branches keep make and model information current.</p>
+            <a href="mailto:daniel.brooks@bestcars.example">daniel.brooks@bestcars.example</a>
+          </div>
+        </article>
+        <article class="panel team-card">
+          <img src="/static/team/sophia.jpg" alt="Illustrative portrait of Sophia Martinez" width="128" height="128">
+          <div class="card-copy">
+            <h2>Sophia Martinez</h2>
+            <strong>Customer Experience Lead</strong>
+            <p>Sophia helps customers with dealership inquiries and shares recurring feedback with branch teams.</p>
+            <a href="mailto:sophia.martinez@bestcars.example">sophia.martinez@bestcars.example</a>
+          </div>
+        </article>
       </div>
-    </div>
-    </div>
-    </div>
-    
-</div>
-
+    </main>
+  </body>
 </html>

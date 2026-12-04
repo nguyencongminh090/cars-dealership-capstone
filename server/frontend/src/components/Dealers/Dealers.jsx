@@ -1,96 +1,74 @@
-import React, { useState, useEffect } from 'react';
-import "./Dealers.css";
-import "../assets/style.css";
-import Header from '../Header/Header';
-import review_icon from "../assets/reviewicon.png"
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { request } from '../../api';
 
-const Dealers = () => {
-  const [dealersList, setDealersList] = useState([]);
-  // let [state, setState] = useState("")
-  let [states, setStates] = useState([])
+export default function Dealers({ username }) {
+  const [allDealers, setAllDealers] = useState([]);
+  const [result, setResult] = useState(null);
+  const { state = '' } = useParams();
+  const navigate = useNavigate();
 
-  // let root_url = window.location.origin
-  let dealer_url ="/djangoapp/get_dealers";
-  
-  let dealer_url_by_state = "/djangoapp/get_dealers/";
- 
-  const filterDealers = async (state) => {
-    dealer_url_by_state = dealer_url_by_state+state;
-    const res = await fetch(dealer_url_by_state, {
-      method: "GET"
-    });
-    const retobj = await res.json();
-    if(retobj.status === 200) {
-      let state_dealers = Array.from(retobj.dealers)
-      setDealersList(state_dealers)
-    }
-  }
-
-  const get_dealers = async ()=>{
-    const res = await fetch(dealer_url, {
-      method: "GET"
-    });
-    const retobj = await res.json();
-    if(retobj.status === 200) {
-      let all_dealers = Array.from(retobj.dealers)
-      let states = [];
-      all_dealers.forEach((dealer)=>{
-        states.push(dealer.state)
-      });
-
-      setStates(Array.from(new Set(states)))
-      setDealersList(all_dealers)
-    }
-  }
   useEffect(() => {
-    get_dealers();
-  },[]);  
+    let active = true;
+    request('get_dealers').then(({ dealers }) => {
+      if (active) setAllDealers(dealers);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
-
-let isLoggedIn = sessionStorage.getItem("username") != null ? true : false;
-return(
-  <div>
-      <Header/>
-
-     <table className='table'>
-      <tr>
-      <th>ID</th>
-      <th>Dealer Name</th>
-      <th>City</th>
-      <th>Address</th>
-      <th>Zip</th>
-      <th>
-      <select name="state" id="state" onChange={(e) => filterDealers(e.target.value)}>
-      <option value="" selected disabled hidden>State</option>
-      <option value="All">All States</option>
-      {states.map(state => (
-          <option value={state}>{state}</option>
-      ))}
-      </select>        
-
-      </th>
-      {isLoggedIn ? (
-          <th>Review Dealer</th>
-         ):<></>
+  useEffect(() => {
+    let active = true;
+    const path = state ? 'get_dealers/' + encodeURIComponent(state) : 'get_dealers';
+    request(path).then(({ dealers }) => {
+      if (active) {
+        if (!state) setAllDealers(dealers);
+        setResult({ state, dealers });
       }
-      </tr>
-     {dealersList.map(dealer => (
-        <tr>
-          <td>{dealer['id']}</td>
-          <td><a href={'/dealer/'+dealer['id']}>{dealer['full_name']}</a></td>
-          <td>{dealer['city']}</td>
-          <td>{dealer['address']}</td>
-          <td>{dealer['zip']}</td>
-          <td>{dealer['state']}</td>
-          {isLoggedIn ? (
-            <td><a href={`/postreview/${dealer['id']}`}><img src={review_icon} className="review_icon" alt="Post Review"/></a></td>
-           ):<></>
-          }
-        </tr>
-      ))}
-     </table>;
-  </div>
-)
-}
+    }).catch(err => {
+      if (active) setResult({ state, error: err.message });
+    });
+    return () => { active = false; };
+  }, [state]);
 
-export default Dealers
+  const states = [...new Set(allDealers.map(dealer => dealer.state).concat(state || []))].sort();
+  const current = result?.state === state ? result : null;
+
+  return (
+    <main className="shell page">
+      <div className="page-top">
+        <div><h1>Find a dealership</h1><p>Browse branches and read customer reviews.</p></div>
+        <label className="filter">Filter by state
+          <select value={state} onChange={event => {
+            const value = event.target.value;
+            navigate(value ? '/dealers/' + encodeURIComponent(value) : '/dealers');
+          }}>
+            <option value="">All states</option>
+            {states.map(name => <option key={name}>{name}</option>)}
+          </select>
+        </label>
+      </div>
+      {!current && <p role="status">Loading dealerships…</p>}
+      {current?.error && <p role="alert" className="error">{current.error}</p>}
+      {current?.dealers && (
+        current.dealers.length ? (
+          <div className="table-wrap">
+            <table>
+              <thead><tr>
+                <th scope="col">ID</th><th scope="col">Dealer Name</th><th scope="col">City</th>
+                <th scope="col">Address</th><th scope="col">ZIP</th><th scope="col">State</th>
+                {username && <th scope="col">Review Dealer</th>}
+              </tr></thead>
+              <tbody>{current.dealers.map(dealer => (
+                <tr key={dealer.id}>
+                  <td>{dealer.id}</td><td><Link to={'/dealer/' + dealer.id}>{dealer.full_name}</Link></td>
+                  <td>{dealer.city}</td><td>{dealer.address}</td><td>{dealer.zip}</td><td>{dealer.state}</td>
+                  {username && <td><Link to={'/postreview/' + dealer.id} aria-label={'Review ' + dealer.full_name}>Write review</Link></td>}
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        ) : <p>No dealerships found in {state}.</p>
+      )}
+    </main>
+  );
+}

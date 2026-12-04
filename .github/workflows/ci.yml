@@ -1,0 +1,57 @@
+name: Dealership CI/CD
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python dependencies and lint
+        run: |
+          python -m pip install -r server/requirements.txt ruff
+          ruff check --isolated --select E4,E7,E9,F,I server
+      - name: Check Django settings and migrations
+        working-directory: server
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Node.js service
+        working-directory: server/database
+        run: |
+          npm ci
+          npm test
+      - name: Build and start the application stack
+        run: |
+          DJANGO_SECRET_KEY="$(openssl rand -hex 48)" docker compose up --build -d --wait --wait-timeout 120
+      - name: Verify the running application
+        run: |
+          set -euo pipefail
+          url=http://127.0.0.1:8000
+          curl -fsS "$url/dealers" | grep -q 'Best Cars Dealership'
+          curl -fsS "$url/djangoapp/get_dealers" | jq -e '.dealers | length == 50'
+          curl -fsS "$url/djangoapp/get_dealers/Kansas" | jq -e '(.dealers | length > 0) and all(.dealers[]; .state == "Kansas")'
+          curl -fsS "$url/djangoapp/dealer/8" | jq -e '.dealer[0].id == 8'
+          curl -fsS "$url/djangoapp/reviews/dealer/15" | jq -e '(.reviews | length > 0) and all(.reviews[]; .sentiment != "unavailable")'
+          curl -fsS "$url/djangoapp/get_cars" | jq -e '(.CarMakes | length > 0) and (.CarModels | length > 0)'
+      - name: Print service logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop containers
+        if: always()
+        run: DJANGO_SECRET_KEY="${DJANGO_SECRET_KEY:-unused}" docker compose down -v
