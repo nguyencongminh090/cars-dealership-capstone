@@ -1,0 +1,2 @@
+$ curl -fsS http://127.0.0.1:8000/djangoapp/dealer/8
+{"status": 200, "dealer": [{"_id": "6b129aa75709c46708c1a59a", "id": 8, "__v": 0, "address": "288 Larry Place", "city": "Topeka", "full_name": "Bytecard Car Dealership", "lat": "39.0429", "long": "-95.7697", "short_name": "Bytecard", "st": "KS", "state": "Kansas", "zip": "66642"}]}

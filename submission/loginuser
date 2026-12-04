@@ -1,0 +1,2 @@
+$ curl -fsS -b "$COOKIE_JAR" -c "$COOKIE_JAR" -H "X-CSRFToken: $CSRF_TOKEN" -H 'Content-Type: application/json' --data "$(jq -nc --arg password "$DEMO_PASSWORD" '{userName:"jordan_morgan",password:$password}')" http://127.0.0.1:8000/djangoapp/login
+{"userName": "jordan_morgan", "status": "Authenticated"}

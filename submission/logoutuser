@@ -1,0 +1,2 @@
+$ curl -fsS -b "$COOKIE_JAR" -c "$COOKIE_JAR" -H "X-CSRFToken: $CSRF_TOKEN" -X POST http://127.0.0.1:8000/djangoapp/logout
+{"userName": "jordan_morgan", "status": "Logged out"}

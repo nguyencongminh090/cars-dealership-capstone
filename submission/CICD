@@ -1,0 +1,48 @@
+$ gh run view 47320387935
+
+✓ main Dealership CI/CD · 47320387935
+Triggered via workflow_dispatch about 2 minutes ago
+
+JOBS
+✓ verify in 1m38s (ID 144998083554)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+verify: .github#2
+
+
+For more information about the job, try: gh run view --job=144998083554
+View this run on GitHub: https://github.com/nguyencongminh090/cars-dealership-capstone/actions/runs/47320387935
+
+$ gh run view 47320387935 --json jobs --jq '.jobs[].steps[] | [.name, .conclusion] | @tsv'
+Set up job	success
+Check out source	success
+Set up Python	skipped
+Install Python dependencies and lint	success
+Check Django settings and migrations	success
+Set up Node.js	skipped
+Check Node.js service	success
+Build and start the application stack	success
+Verify the running application	success
+Print service logs on failure	skipped
+Stop containers	success
+Post Check out source	success
+Complete job	success
+
+$ gh run view 47320387935 --log | grep 'Verify the running application'
+verify	Verify the running application	2026-12-04T10:56:33.8956504Z ##[group]Run set -euo pipefail
+verify	Verify the running application	2026-12-04T10:56:33.8956811Z set -euo pipefail
+verify	Verify the running application	2026-12-04T10:56:33.8957101Z url=http://127.0.0.1:8028
+verify	Verify the running application	2026-12-04T10:56:33.8957513Z curl -fsS "$url/dealers" | grep -q 'Best Cars Dealership'
+verify	Verify the running application	2026-12-04T10:56:33.8958603Z curl -fsS "$url/djangoapp/get_dealers" | jq -e '.dealers | length == 50'
+verify	Verify the running application	2026-12-04T10:56:33.8959294Z curl -fsS "$url/djangoapp/get_dealers/Kansas" | jq -e '(.dealers | length > 0) and all(.dealers[]; .state == "Kansas")'
+verify	Verify the running application	2026-12-04T10:56:33.8960027Z curl -fsS "$url/djangoapp/dealer/8" | jq -e '.dealer[0].id == 8'
+verify	Verify the running application	2026-12-04T10:56:33.8961103Z curl -fsS "$url/djangoapp/reviews/dealer/15" | jq -e '(.reviews | length > 0) and all(.reviews[]; .sentiment != "unavailable")'
+verify	Verify the running application	2026-12-04T10:56:33.8962743Z curl -fsS "$url/djangoapp/get_cars" | jq -e '(.CarMakes | length > 0) and (.CarModels | length > 0)'
+verify	Verify the running application	2026-12-04T10:56:33.8977013Z shell: /usr/bin/bash -e {0}
+verify	Verify the running application	2026-12-04T10:56:33.8977323Z ##[endgroup]
+verify	Verify the running application	2026-12-04T10:56:33.9283600Z true
+verify	Verify the running application	2026-12-04T10:56:33.9395804Z true
+verify	Verify the running application	2026-12-04T10:56:33.9502110Z true
+verify	Verify the running application	2026-12-04T10:56:33.9658134Z true
+verify	Verify the running application	2026-12-04T10:56:33.9773294Z true
